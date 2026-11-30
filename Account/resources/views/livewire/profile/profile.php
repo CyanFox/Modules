@@ -4,6 +4,7 @@ use Illuminate\Validation\Rules\Password;
 use Livewire\Attributes\Url;
 use Livewire\Component;
 use Masmerise\Toaster\Toaster;
+use Modules\Auth\Models\OAuthProvider;
 use Modules\Core\Facades\UserSettings;
 use Modules\Core\Models\Session;
 use Modules\Core\Models\UserSetting;
@@ -80,6 +81,11 @@ new class extends Component
 
         if ($confirmed) {
             UserSettings::delete(auth()->id(), 'auth.oauth.'.$providerId.'.id');
+
+            activity()
+                ->performedOn(OAuthProvider::find($providerId))
+                ->causedBy(auth()->user())
+                ->log('user.oauth.unlinked');
 
             Toaster::success(__('account::account.unlink_provider.notifications.unlinked'));
 
