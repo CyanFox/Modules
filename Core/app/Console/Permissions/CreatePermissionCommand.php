@@ -6,6 +6,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Modules\Core\Models\Permission;
+
 use function Laravel\Prompts\text;
 
 #[Signature('core:permissions.create')]
