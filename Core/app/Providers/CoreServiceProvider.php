@@ -10,6 +10,15 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Masmerise\Toaster\ToasterConfig;
+use Modules\Core\Console\Permissions\CreatePermissionCommand;
+use Modules\Core\Console\Permissions\DeletePermissionCommand;
+use Modules\Core\Console\Permissions\UpdatePermissionCommand;
+use Modules\Core\Console\Roles\CreateRoleCommand;
+use Modules\Core\Console\Roles\DeleteRoleCommand;
+use Modules\Core\Console\Roles\UpdateRoleCommand;
+use Modules\Core\Console\Users\CreateUserCommand;
+use Modules\Core\Console\Users\DeleteUserCommand;
+use Modules\Core\Console\Users\UpdateUserCommand;
 use Modules\Core\Http\Middleware\CheckLanguage;
 use Modules\Core\Http\Middleware\UpdateLastActivity;
 use Modules\Core\Http\Middleware\UserIsDisabled;
@@ -42,7 +51,17 @@ class CoreServiceProvider extends ModuleServiceProvider
      *
      * @var string[]
      */
-    // protected array $commands = [];
+    protected array $commands = [
+        CreateUserCommand::class,
+        UpdateUserCommand::class,
+        DeleteUserCommand::class,
+        CreateRoleCommand::class,
+        UpdateRoleCommand::class,
+        DeleteRoleCommand::class,
+        CreatePermissionCommand::class,
+        UpdatePermissionCommand::class,
+        DeletePermissionCommand::class,
+    ];
 
     /**
      * Provider classes to register.
