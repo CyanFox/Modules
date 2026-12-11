@@ -95,7 +95,7 @@ class APIKeysController
             'permissions' => 'nullable|array',
         ]);
 
-        if (!PersonalAccessToken::canAbilitiesBeGranted($request->permissions ?? [], $request->user()->currentAccessToken())) {
+        if (! PersonalAccessToken::canAbilitiesBeGranted($request->permissions ?? [], $request->user()->currentAccessToken())) {
             return apiResponse('API Key not created.', apiError('account.api_keys.abilities_exceeded'), false, 403);
         }
 

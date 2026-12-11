@@ -63,7 +63,7 @@ class Setting extends Model
     {
         $visibleIds = static::query()
             ->get()
-            ->filter(fn(self $setting) => $setting->isVisibleTo($request->user()))
+            ->filter(fn (self $setting) => $setting->isVisibleTo($request->user()))
             ->pluck('id');
 
         return $query->whereIn('id', $visibleIds);
@@ -80,11 +80,11 @@ class Setting extends Model
             return false;
         }
 
-        if (array_any($this->getProperty(SettingsProperty::PERMISSIONS) ?? [], fn($permission) => !$user?->can($permission))) {
+        if (array_any($this->getProperty(SettingsProperty::PERMISSIONS) ?? [], fn ($permission) => ! $user?->can($permission))) {
             return false;
         }
 
-        return array_all($this->getProperty(SettingsProperty::ROLES) ?? [], fn($role) => $user?->hasRole($role));
+        return array_all($this->getProperty(SettingsProperty::ROLES) ?? [], fn ($role) => $user?->hasRole($role));
 
     }
 

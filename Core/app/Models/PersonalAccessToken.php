@@ -75,7 +75,7 @@ class PersonalAccessToken extends SanctumPersonalAccessToken
         }
 
         if ($mutation->getOperation() !== OperationType::Create
-            && !($record instanceof self
+            && ! ($record instanceof self
                 && $record->tokenable_id === $user->getKey()
                 && $record->tokenable_type === $user->getMorphClass())) {
             return false;
@@ -84,7 +84,7 @@ class PersonalAccessToken extends SanctumPersonalAccessToken
         $payload = $mutation->getPayload();
 
         if (array_key_exists('abilities', $payload)
-            && !static::canAbilitiesBeGranted(
+            && ! static::canAbilitiesBeGranted(
                 is_array($payload['abilities']) ? $payload['abilities'] : [],
                 $user->currentAccessToken(),
             )) {
@@ -100,7 +100,7 @@ class PersonalAccessToken extends SanctumPersonalAccessToken
      */
     public static function canAbilitiesBeGranted(array $abilities, self|TransientToken|SanctumPersonalAccessToken|null $currentToken): bool
     {
-        if (!$currentToken instanceof self) {
+        if (! $currentToken instanceof self) {
             return true;
         }
 
@@ -110,8 +110,8 @@ class PersonalAccessToken extends SanctumPersonalAccessToken
             return true;
         }
 
-        return !in_array('*', $abilities, true)
-            && !array_diff($abilities, $currentAbilities);
+        return ! in_array('*', $abilities, true)
+            && ! array_diff($abilities, $currentAbilities);
     }
 
     public static function tetherPushMutationMapper(Mutation $mutation, Request $request): Mutation
@@ -153,7 +153,7 @@ class PersonalAccessToken extends SanctumPersonalAccessToken
             ->logExcept($this->hidden)
             ->dontLogIfAttributesChangedOnly(['last_used_at', 'updated_at'])
             ->setDescriptionForEvent(function ($eventName) {
-                return 'user.api_key.' . $eventName;
+                return 'user.api_key.'.$eventName;
             });
     }
 

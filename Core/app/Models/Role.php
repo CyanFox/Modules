@@ -55,7 +55,7 @@ class Role extends \Spatie\Permission\Models\Role
             ->logExcept($this->hidden)
             ->dontLogIfAttributesChangedOnly(['updated_at'])
             ->setDescriptionForEvent(function ($eventName) {
-                return 'roles.' . $eventName;
+                return 'roles.'.$eventName;
             });
     }
 }

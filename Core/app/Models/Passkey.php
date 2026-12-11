@@ -88,7 +88,7 @@ class Passkey extends BasePasskey
             ->logExcept($this->hidden)
             ->dontLogIfAttributesChangedOnly(['updated_at'])
             ->setDescriptionForEvent(function ($eventName) {
-                return 'user.passkeys.' . $eventName;
+                return 'user.passkeys.'.$eventName;
             });
     }
 }

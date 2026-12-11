@@ -71,7 +71,7 @@ class UserSetting extends Model
         $query = $query->where('user_id', $request->user()->id);
 
         foreach ([SettingsProperty::HIDDEN, SettingsProperty::INTERNAL] as $property) {
-            $query->whereRaw('json_extract(properties, ?) is not true', ['$.' . $property]);
+            $query->whereRaw('json_extract(properties, ?) is not true', ['$.'.$property]);
         }
 
         return $query;
@@ -79,7 +79,7 @@ class UserSetting extends Model
 
     public static function tetherPushAuthorize(Mutation $mutation, ?Model $record, Request $request): bool
     {
-        if (!$record instanceof self || $record->user_id !== $request->user()?->getKey()) {
+        if (! $record instanceof self || $record->user_id !== $request->user()?->getKey()) {
             return false;
         }
 
