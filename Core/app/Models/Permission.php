@@ -63,7 +63,7 @@ class Permission extends \Spatie\Permission\Models\Permission
             ->logExcept($this->hidden)
             ->dontLogIfAttributesChangedOnly(['updated_at'])
             ->setDescriptionForEvent(function ($eventName) {
-                return 'permissions.'.$eventName;
+                return 'permissions.' . $eventName;
             });
     }
 }

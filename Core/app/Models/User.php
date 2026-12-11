@@ -7,9 +7,11 @@ namespace Modules\Core\Models;
 use Eloquent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Http\Request;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Notifications\DatabaseNotificationCollection;
 use Illuminate\Notifications\Notifiable;
@@ -30,6 +32,8 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
 use Spatie\Permission\Traits\HasRoles;
+use Tether\Core\Mutation\Mutation;
+use Tether\Server\Traits\Syncable;
 
 /**
  * @property int $id
@@ -93,7 +97,9 @@ use Spatie\Permission\Traits\HasRoles;
  */
 class User extends Authenticatable implements HasMedia, HasPasskeys
 {
-    use HasApiTokens, HasRoles, Impersonate, InteractsWithMedia, InteractsWithPasskeys, LogsActivity, Notifiable;
+    use HasApiTokens, HasRoles, Impersonate, InteractsWithMedia, InteractsWithPasskeys, LogsActivity, Notifiable, Syncable;
+
+    protected array $syncableExcept = ['password', 'remember_token'];
 
     protected $fillable = [
         'first_name',
@@ -151,6 +157,16 @@ class User extends Authenticatable implements HasMedia, HasPasskeys
     public function canBeImpersonated()
     {
         return $this->can('core.impersonate.immune');
+    }
+
+    public static function tetherScope(Builder $query, string $clientId, Request $request): Builder
+    {
+        return $query->where('id', $request->user()->id);
+    }
+
+    public static function tetherPushAuthorize(Mutation $mutation, ?Model $record, Request $request): bool
+    {
+        return $record !== null && $record->is($request->user());
     }
 
     public function getDisplayName(): string

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Modules\Auth\Models;
 
 use Illuminate\Database\Eloquent\Model;
@@ -62,7 +64,7 @@ class OAuthProvider extends Model
             ->logExcept($this->hidden)
             ->dontLogIfAttributesChangedOnly(['updated_at'])
             ->setDescriptionForEvent(function ($eventName) {
-                return 'oauth_providers.'.$eventName;
+                return 'oauth_providers.' . $eventName;
             });
     }
 }

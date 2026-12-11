@@ -5,15 +5,19 @@ declare(strict_types=1);
 namespace Modules\Core\Models;
 
 use Eloquent;
+use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Modules\Core\Enums\SettingsProperty;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
+use Tether\Core\Mutation\Mutation;
+use Tether\Server\Traits\Syncable;
 
 /**
  * @property int $id
@@ -22,8 +26,6 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property string|null $properties
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read Collection<int, SettingAccess> $access
- * @property-read int|null $access_count
  *
  * @method static Builder<static>|Setting newModelQuery()
  * @method static Builder<static>|Setting newQuery()
@@ -43,7 +45,7 @@ use Spatie\Activitylog\Support\LogOptions;
  */
 class Setting extends Model
 {
-    use LogsActivity;
+    use LogsActivity, Syncable;
 
     protected $table = 'settings';
 
@@ -57,9 +59,33 @@ class Setting extends Model
         'properties' => 'array',
     ];
 
-    public function access(): MorphMany
+    public static function tetherScope(Builder $query, string $clientId, Request $request): Builder
     {
-        return $this->morphMany(SettingAccess::class, 'setting');
+        $visibleIds = static::query()
+            ->get()
+            ->filter(fn(self $setting) => $setting->isVisibleTo($request->user()))
+            ->pluck('id');
+
+        return $query->whereIn('id', $visibleIds);
+    }
+
+    public static function tetherPushAuthorize(Mutation $mutation, ?Model $record, Request $request): bool
+    {
+        return false;
+    }
+
+    public function isVisibleTo(?Authenticatable $user): bool
+    {
+        if ($this->getProperty(SettingsProperty::INTERNAL)) {
+            return false;
+        }
+
+        if (array_any($this->getProperty(SettingsProperty::PERMISSIONS) ?? [], fn($permission) => !$user?->can($permission))) {
+            return false;
+        }
+
+        return array_all($this->getProperty(SettingsProperty::ROLES) ?? [], fn($role) => $user?->hasRole($role));
+
     }
 
     public function hasProperty(string $property): bool

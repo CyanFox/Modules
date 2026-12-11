@@ -8,11 +8,18 @@ use Eloquent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Laravel\Sanctum\PersonalAccessToken as SanctumPersonalAccessToken;
+use Laravel\Sanctum\TransientToken;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
+use Tether\Core\Enums\OperationType;
+use Tether\Core\Mutation\Mutation;
+use Tether\Core\Sync\Snapshot;
+use Tether\Server\Traits\Syncable;
 
 /**
  * @property int $id
@@ -48,13 +55,88 @@ use Spatie\Activitylog\Support\LogOptions;
  */
 class PersonalAccessToken extends SanctumPersonalAccessToken
 {
-    use LogsActivity;
+    use LogsActivity, Syncable;
 
-    protected function casts(): array
+    public static function tetherScope(Builder $query, string $clientId, Request $request): Builder
     {
-        return [
-            'name' => 'json',
-        ];
+        $user = $request->user();
+
+        return $query
+            ->where('tokenable_id', $user->getKey())
+            ->where('tokenable_type', $user->getMorphClass());
+    }
+
+    public static function tetherPushAuthorize(Mutation $mutation, ?Model $record, Request $request): bool
+    {
+        $user = $request->user();
+
+        if ($user === null) {
+            return false;
+        }
+
+        if ($mutation->getOperation() !== OperationType::Create
+            && !($record instanceof self
+                && $record->tokenable_id === $user->getKey()
+                && $record->tokenable_type === $user->getMorphClass())) {
+            return false;
+        }
+
+        $payload = $mutation->getPayload();
+
+        if (array_key_exists('abilities', $payload)
+            && !static::canAbilitiesBeGranted(
+                is_array($payload['abilities']) ? $payload['abilities'] : [],
+                $user->currentAccessToken(),
+            )) {
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * A token may never hold more abilities than the token that requests it,
+     * otherwise API keys could escalate their own privileges.
+     */
+    public static function canAbilitiesBeGranted(array $abilities, self|TransientToken|SanctumPersonalAccessToken|null $currentToken): bool
+    {
+        if (!$currentToken instanceof self) {
+            return true;
+        }
+
+        $currentAbilities = $currentToken->abilities ?? [];
+
+        if (in_array('*', $currentAbilities, true)) {
+            return true;
+        }
+
+        return !in_array('*', $abilities, true)
+            && !array_diff($abilities, $currentAbilities);
+    }
+
+    public static function tetherPushMutationMapper(Mutation $mutation, Request $request): Mutation
+    {
+        if ($mutation->getOperation() !== OperationType::Create) {
+            return $mutation;
+        }
+
+        $user = $request->user();
+
+        if ($user === null) {
+            return $mutation;
+        }
+
+        // tokenable_* is not fillable on Sanctum tokens, so the server assigns ownership.
+        return $mutation->withPayload([
+            ...$mutation->getPayload(),
+            'tokenable_id' => $user->getKey(),
+            'tokenable_type' => $user->getMorphClass(),
+        ]);
+    }
+
+    public static function tetherPullSnapshotMapper(Snapshot $snapshot, Model $row): Snapshot
+    {
+        return $snapshot->withPayload(Arr::except($snapshot->payload, ['token']));
     }
 
     public function getDisplayName(): string
@@ -71,7 +153,14 @@ class PersonalAccessToken extends SanctumPersonalAccessToken
             ->logExcept($this->hidden)
             ->dontLogIfAttributesChangedOnly(['last_used_at', 'updated_at'])
             ->setDescriptionForEvent(function ($eventName) {
-                return 'user.api_key.'.$eventName;
+                return 'user.api_key.' . $eventName;
             });
+    }
+
+    protected function casts(): array
+    {
+        return [
+            'name' => 'json',
+        ];
     }
 }

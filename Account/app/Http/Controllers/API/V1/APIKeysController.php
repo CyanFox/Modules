@@ -7,6 +7,7 @@ use Dedoc\Scramble\Attributes\Group;
 use Dedoc\Scramble\Attributes\Response;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
+use Modules\Core\Models\PersonalAccessToken;
 use Spatie\QueryBuilder\QueryBuilder;
 
 #[Group('Account API Keys')]
@@ -93,6 +94,10 @@ class APIKeysController
             'name' => 'required|string',
             'permissions' => 'nullable|array',
         ]);
+
+        if (!PersonalAccessToken::canAbilitiesBeGranted($request->permissions ?? [], $request->user()->currentAccessToken())) {
+            return apiResponse('API Key not created.', apiError('account.api_keys.abilities_exceeded'), false, 403);
+        }
 
         $token = $request->user()->createToken(json_encode(['name' => $request->name, 'type' => 'api']), $request->permissions ?? []);
         $token->accessToken->name = json_decode($token->accessToken->name, true);

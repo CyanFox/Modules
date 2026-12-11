@@ -9,11 +9,15 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Modules\Core\Enums\SettingsProperty;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
+use Tether\Core\Mutation\Mutation;
+use Tether\Server\Traits\Syncable;
 
 /**
  * @property int $id
@@ -44,7 +48,7 @@ use Spatie\Activitylog\Support\LogOptions;
  */
 class UserSetting extends Model
 {
-    use LogsActivity;
+    use LogsActivity, Syncable;
 
     protected $fillable = [
         'user_id',
@@ -60,6 +64,27 @@ class UserSetting extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(userModel());
+    }
+
+    public static function tetherScope(Builder $query, string $clientId, Request $request): Builder
+    {
+        $query = $query->where('user_id', $request->user()->id);
+
+        foreach ([SettingsProperty::HIDDEN, SettingsProperty::INTERNAL] as $property) {
+            $query->whereRaw('json_extract(properties, ?) is not true', ['$.' . $property]);
+        }
+
+        return $query;
+    }
+
+    public static function tetherPushAuthorize(Mutation $mutation, ?Model $record, Request $request): bool
+    {
+        if (!$record instanceof self || $record->user_id !== $request->user()?->getKey()) {
+            return false;
+        }
+
+        return $record->getProperty(SettingsProperty::HIDDEN) !== true
+            && $record->getProperty(SettingsProperty::INTERNAL) !== true;
     }
 
     public function hasProperty(string $property): bool

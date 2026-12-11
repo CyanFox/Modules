@@ -37,6 +37,13 @@
         "laravel/sanctum": "^4.0",
         "spatie/laravel-query-builder": "^7.3",
         "masmerise/livewire-toaster": "^2.10.0",
-        "lab404/laravel-impersonate": "^1.7.0"
-    }
+        "lab404/laravel-impersonate": "^1.7.0",
+        "tether/server": "dev-main"
+    },
+    "repositories": [
+        {
+            "type": "vcs",
+            "url": "https://git.cyanfox.de/RealZone22/tether-server"
+        }
+    ]
 }

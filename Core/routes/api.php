@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 use Modules\Core\Http\Controllers\API\V1\SettingsController;
 use Modules\Core\Http\Controllers\API\V1\UserController;
+use Tether\Server\Http\Controllers\SyncController;
 
 Route::group(['prefix' => 'v1/core', 'as' => 'core.'], function () {
     Route::get('settings/{key}', [SettingsController::class, 'getSetting'])->name('settings.get');
@@ -20,5 +21,9 @@ Route::group(['prefix' => 'v1/core', 'as' => 'core.'], function () {
             Route::post('notifications/mark-as-read', [UserController::class, 'markAsRead'])->name('users.me.notifications.mark-as-read');
             Route::post('check-password', [UserController::class, 'checkPassword'])->name('users.me.check-password');
         });
+
+        Route::post('push', [SyncController::class, 'push'])->name('sync.push');
+        Route::post('pull', [SyncController::class, 'pull'])->name('sync.pull');
     });
+
 });

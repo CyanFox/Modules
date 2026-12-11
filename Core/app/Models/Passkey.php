@@ -7,12 +7,18 @@ namespace Modules\Core\Models;
 use Eloquent;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
 use Spatie\LaravelPasskeys\Database\Factories\PasskeyFactory;
 use Spatie\LaravelPasskeys\Models\Passkey as BasePasskey;
+use Tether\Core\Mutation\Mutation;
+use Tether\Core\Sync\Snapshot;
+use Tether\Server\Traits\Syncable;
 use Webauthn\PublicKeyCredentialSource;
 
 /**
@@ -46,7 +52,29 @@ use Webauthn\PublicKeyCredentialSource;
  */
 class Passkey extends BasePasskey
 {
-    use LogsActivity;
+    use LogsActivity, Syncable;
+
+    public static function tetherScope(Builder $query, string $clientId, Request $request): Builder
+    {
+        $user = $request->user();
+
+        return $query
+            ->where('authenticatable_id', $user->getKey());
+    }
+
+    public static function tetherPushAuthorize(Mutation $mutation, ?Model $record, Request $request): bool
+    {
+        $user = $request->user();
+
+        return $record instanceof self
+            && $user !== null
+            && $record->authenticatable_id === $user->getKey();
+    }
+
+    public static function tetherPullSnapshotMapper(Snapshot $snapshot, Model $row): Snapshot
+    {
+        return $snapshot->withPayload(Arr::except($snapshot->payload, ['data']));
+    }
 
     public function getDisplayName(): string
     {
@@ -60,7 +88,7 @@ class Passkey extends BasePasskey
             ->logExcept($this->hidden)
             ->dontLogIfAttributesChangedOnly(['updated_at'])
             ->setDescriptionForEvent(function ($eventName) {
-                return 'user.passkeys.'.$eventName;
+                return 'user.passkeys.' . $eventName;
             });
     }
 }
