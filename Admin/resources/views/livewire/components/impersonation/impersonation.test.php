@@ -5,7 +5,7 @@ use Livewire\Livewire;
 it('renders successfully', function () {
     $this->actingAs(makeUser());
 
-    Livewire::test('dashboard::components.impersonation')
+    Livewire::test('admin::components.impersonation')
         ->assertStatus(200);
 });
 
@@ -18,7 +18,7 @@ it('leaves the current impersonation', function () {
     $admin->impersonate($victim);
     expect($admin->isImpersonated())->toBeTrue();
 
-    Livewire::test('dashboard::components.impersonation')
+    Livewire::test('admin::components.impersonation')
         ->call('leaveImpersonation')
         ->assertRedirect();
 
