@@ -9,9 +9,15 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Spatie\Activitylog\Models\Activity;
 use Spatie\Activitylog\Models\Concerns\LogsActivity;
 use Spatie\Activitylog\Support\LogOptions;
+use Tether\Core\Enums\OperationType;
+use Tether\Core\Mutation\Mutation;
+use Tether\Core\Sync\Snapshot;
+use Tether\Server\Traits\Syncable;
 
 /**
  * @property string $id
@@ -40,7 +46,7 @@ use Spatie\Activitylog\Support\LogOptions;
  */
 class Session extends Model
 {
-    use LogsActivity;
+    use LogsActivity, Syncable;
 
     public $timestamps = false;
 
@@ -57,6 +63,23 @@ class Session extends Model
     ];
 
     protected $hidden = ['payload'];
+
+    public static function tetherScope(Builder $query, string $clientId, Request $request): Builder
+    {
+        return $query->where('user_id', $request->user()->id);
+    }
+
+    public static function tetherPushAuthorize(Mutation $mutation, ?Model $record, Request $request): bool
+    {
+        return $mutation->getOperation() === OperationType::Delete
+            && $record instanceof self
+            && $record->user_id === $request->user()?->getKey();
+    }
+
+    public static function tetherPullSnapshotMapper(Snapshot $snapshot, Model $row): Snapshot
+    {
+        return $snapshot->withPayload(Arr::except($snapshot->payload, ['payload']));
+    }
 
     public function user(): BelongsTo
     {
