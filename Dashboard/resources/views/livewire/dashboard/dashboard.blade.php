@@ -1,3 +1,3 @@
 <div>
-    @shook('dashboard.dashboard')
+    @shook('s.dashboard.dashboard')
 </div>
