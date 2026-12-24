@@ -2,10 +2,10 @@
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Blade;
-use Modules\Announcements\Models\Announcement;
 use Illuminate\Support\Str;
 use Illuminate\View\View;
 use Masmerise\Toaster\Toaster;
+use Modules\Announcements\Models\Announcement;
 use Modules\Core\Traits\WithConfirmation;
 use RealZone22\PenguTables\Livewire\PenguTable;
 use RealZone22\PenguTables\Table\Action;
@@ -104,7 +104,7 @@ new class extends PenguTable
         if ($confirmed) {
             $announcement = Announcement::find($announcementId);
 
-            if (!$announcement->delete()) {
+            if (! $announcement->delete()) {
                 Toaster::error(__('messages.notifications.something_went_wrong'));
 
                 return;

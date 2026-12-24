@@ -12,7 +12,7 @@ class AnnouncementsDatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call([
-           PermissionsSeeder::class
+            PermissionsSeeder::class,
         ]);
     }
 }

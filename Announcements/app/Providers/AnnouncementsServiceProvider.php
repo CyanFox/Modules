@@ -2,9 +2,9 @@
 
 namespace Modules\Announcements\Providers;
 
-use Nwidart\Modules\Support\ModuleServiceProvider;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Facades\Blade;
+use Nwidart\Modules\Support\ModuleServiceProvider;
 use RealZone22\LaraHooks\Facades\LaraHooks;
 
 class AnnouncementsServiceProvider extends ModuleServiceProvider
@@ -36,7 +36,7 @@ class AnnouncementsServiceProvider extends ModuleServiceProvider
     /**
      * Define module schedules.
      *
-     * @param $schedule
+     * @param  $schedule
      */
     // protected function configureSchedules(Schedule $schedule): void
     // {
@@ -45,12 +45,12 @@ class AnnouncementsServiceProvider extends ModuleServiceProvider
 
     public function boot(): void
     {
-        if (!app()->runningInConsole()) {
+        if (! app()->runningInConsole()) {
             LaraHooks::listen(
                 's.admin.sidebar.items',
                 function () {
                     if (auth()->check() && auth()->user()->can('admin.dashboard')) {
-                        return Blade::render('<x-admin::sidebar.item icon="icon-megaphone" route="admin.announcements">' . __('announcements::announcements.tab_title') . '</x-admin::sidebar.item>');
+                        return Blade::render('<x-admin::sidebar.item icon="icon-megaphone" route="admin.announcements">'.__('announcements::announcements.tab_title').'</x-admin::sidebar.item>');
                     }
 
                     return null;

@@ -118,4 +118,3 @@ it('shows announcements matching one of the user roles', function () {
     Livewire::test('announcements::dashboard')
         ->assertSee('Role Announcement');
 });
-

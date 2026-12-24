@@ -12,6 +12,7 @@ new class extends Component
     use WithConfirmation, WithFileUploads;
 
     public $announcementId;
+
     public $announcement;
 
     public $title;
@@ -96,7 +97,7 @@ new class extends Component
         if ($confirmed) {
             $media = $this->announcement->media()->where('id', $mediaId)->first();
 
-            if (!$media || !$media->delete()) {
+            if (! $media || ! $media->delete()) {
                 Toaster::error(__('messages.notifications.something_went_wrong'));
 
                 return;
@@ -134,7 +135,7 @@ new class extends Component
     public function mount()
     {
         $this->announcement = Announcement::find($this->announcementId);
-        if (!$this->announcement) {
+        if (! $this->announcement) {
             abort(404);
         }
 
@@ -162,7 +163,7 @@ new class extends Component
     {
         return $this->view()
             ->layout('admin::layouts.app', ['breadcrumbs' => [['label' => __('admin::admin.admin'), 'url' => route('admin.dashboard')], ['label' => __('announcements::announcements.tab_title'), 'url' => route('admin.announcements')],
-            ['label' => __('announcements::announcements.update.tab_title'), 'last' => true]]])
+                ['label' => __('announcements::announcements.update.tab_title'), 'last' => true]]])
             ->title(__('announcements::announcements.update.tab_title'));
     }
 };
