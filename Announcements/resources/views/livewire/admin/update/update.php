@@ -139,7 +139,7 @@ new class extends Component
         }
 
         $this->title = $this->announcement->title;
-        $this->icon = $this->announcement->icon;
+        $this->icon = str_replace('icon-', '', $this->announcement->icon);
         $this->color = $this->announcement->color;
         $this->description = $this->announcement->description;
         $this->dismissible = (bool) $this->announcement->dismissible;
