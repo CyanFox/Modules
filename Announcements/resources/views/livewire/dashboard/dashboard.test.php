@@ -8,7 +8,7 @@ use Modules\Core\Models\Role;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 /**
- * @param array<model-property<Announcement>, mixed> $attributes
+ * @param  array<model-property<Announcement>, mixed>  $attributes
  */
 function makeDashboardAnnouncement(array $attributes = []): Announcement
 {

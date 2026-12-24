@@ -6,7 +6,7 @@ use Modules\Announcements\Models\Announcement;
 beforeEach(fn () => seedCoreSettings());
 
 /**
- * @param array<model-property<Announcement>, mixed> $attributes
+ * @param  array<model-property<Announcement>, mixed>  $attributes
  */
 function makeListAnnouncement(array $attributes = []): Announcement
 {

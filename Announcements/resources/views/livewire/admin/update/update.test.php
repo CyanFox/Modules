@@ -6,7 +6,7 @@ use Modules\Announcements\Models\Announcement;
 use Modules\Core\Models\Role;
 
 /**
- * @param array<model-property<Announcement>, mixed> $attributes
+ * @param  array<model-property<Announcement>, mixed>  $attributes
  */
 function makeAnnouncement(array $attributes = []): Announcement
 {
