@@ -52,6 +52,8 @@ jobs:
         run: |
           cd Base
           cp .env.testing .env
+          touch database/database.sqlite
+          php artisan key:generate --force
           php artisan module:enable --all
           php artisan migrate --force
           php artisan module:seed --all

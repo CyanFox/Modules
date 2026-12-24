@@ -9,6 +9,9 @@ use Spatie\Activitylog\Support\LogOptions;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
 
+/**
+ * @mixin IdeHelperAnnouncement
+ */
 class Announcement extends Model implements HasMedia
 {
     use InteractsWithMedia, LogsActivity;

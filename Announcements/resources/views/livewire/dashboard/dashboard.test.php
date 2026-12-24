@@ -7,6 +7,9 @@ use Modules\Core\Models\Permission;
 use Modules\Core\Models\Role;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
+/**
+ * @param  array<model-property<Announcement>, mixed>  $attributes
+ */
 function makeDashboardAnnouncement(array $attributes = []): Announcement
 {
     return Announcement::create(array_merge([
