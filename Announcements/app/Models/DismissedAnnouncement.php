@@ -4,6 +4,9 @@ namespace Modules\Announcements\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
+/**
+ * @mixin IdeHelperDismissedAnnouncement
+ */
 class DismissedAnnouncement extends Model
 {
     protected $fillable = [

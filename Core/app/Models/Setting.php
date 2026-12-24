@@ -26,7 +26,6 @@ use Tether\Server\Traits\Syncable;
  * @property string|null $properties
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- *
  * @method static Builder<static>|Setting newModelQuery()
  * @method static Builder<static>|Setting newQuery()
  * @method static Builder<static>|Setting query()
@@ -36,10 +35,8 @@ use Tether\Server\Traits\Syncable;
  * @method static Builder<static>|Setting whereProperties($value)
  * @method static Builder<static>|Setting whereUpdatedAt($value)
  * @method static Builder<static>|Setting whereValue($value)
- *
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read int|null $activities_as_subject_count
- *
  * @mixin Eloquent
  * @mixin IdeHelperSetting
  */

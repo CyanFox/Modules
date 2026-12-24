@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Model;
 use Modules\Core\Models\Permission;
 use Modules\Core\Models\Role;
 
+/**
+ * @mixin IdeHelperAnnouncementAccess
+ */
 class AnnouncementAccess extends Model
 {
     protected $table = 'announcement_access';

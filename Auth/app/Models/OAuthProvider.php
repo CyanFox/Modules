@@ -21,6 +21,7 @@ use Spatie\Activitylog\Support\LogOptions;
  * @property array<array-key, mixed> $fields
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
+ * @mixin IdeHelperOAuthProvider
  */
 class OAuthProvider extends Model
 {

@@ -60,7 +60,6 @@ use Tether\Server\Traits\Syncable;
  * @property-read int|null $roles_count
  * @property-read Collection<int, Permission> $teams
  * @property-read int|null $teams_count
- *
  * @method static Builder<static>|User newModelQuery()
  * @method static Builder<static>|User newQuery()
  * @method static Builder<static>|User permission($permissions, bool $without = false)
@@ -82,7 +81,6 @@ use Tether\Server\Traits\Syncable;
  * @method static Builder<static>|User withoutPermission($permissions)
  * @method static Builder<static>|User withoutRole($roles, ?string $guard = null)
  * @method static Builder<static>|User withoutTeam($teams)
- *
  * @property-read MediaCollection<int, Media> $media
  * @property-read int|null $media_count
  * @property-read Collection<int, Session> $sessions
@@ -91,7 +89,6 @@ use Tether\Server\Traits\Syncable;
  * @property-read int|null $tokens_count
  * @property-read Collection<int, UserSetting> $userSettings
  * @property-read int|null $user_settings_count
- *
  * @mixin Eloquent
  * @mixin IdeHelperUser
  */

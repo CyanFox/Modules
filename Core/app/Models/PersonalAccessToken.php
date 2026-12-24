@@ -35,7 +35,6 @@ use Tether\Server\Traits\Syncable;
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read int|null $activities_as_subject_count
  * @property-read Model|Eloquent $tokenable
- *
  * @method static Builder<static>|PersonalAccessToken newModelQuery()
  * @method static Builder<static>|PersonalAccessToken newQuery()
  * @method static Builder<static>|PersonalAccessToken query()
@@ -49,7 +48,6 @@ use Tether\Server\Traits\Syncable;
  * @method static Builder<static>|PersonalAccessToken whereTokenableId($value)
  * @method static Builder<static>|PersonalAccessToken whereTokenableType($value)
  * @method static Builder<static>|PersonalAccessToken whereUpdatedAt($value)
- *
  * @mixin Eloquent
  * @mixin IdeHelperPersonalAccessToken
  */

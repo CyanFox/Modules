@@ -5,6 +5,9 @@ use Livewire\Livewire;
 use Modules\Announcements\Models\Announcement;
 use Modules\Core\Models\Role;
 
+/**
+ * @param array<model-property<Announcement>, mixed> $attributes
+ */
 function makeAnnouncement(array $attributes = []): Announcement
 {
     return Announcement::create(array_merge([

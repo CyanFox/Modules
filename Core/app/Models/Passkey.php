@@ -33,7 +33,6 @@ use Webauthn\PublicKeyCredentialSource;
  * @property-read Collection<int, Activity> $activitiesAsSubject
  * @property-read int|null $activities_as_subject_count
  * @property-read User $authenticatable
- *
  * @method static PasskeyFactory factory($count = null, $state = [])
  * @method static Builder<static>|Passkey newModelQuery()
  * @method static Builder<static>|Passkey newQuery()
@@ -46,7 +45,6 @@ use Webauthn\PublicKeyCredentialSource;
  * @method static Builder<static>|Passkey whereLastUsedAt($value)
  * @method static Builder<static>|Passkey whereName($value)
  * @method static Builder<static>|Passkey whereUpdatedAt($value)
- *
  * @mixin Eloquent
  * @mixin IdeHelperPasskey
  */
