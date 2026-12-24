@@ -14,7 +14,7 @@ use Spatie\MediaLibrary\InteractsWithMedia;
  */
 class Announcement extends Model implements HasMedia
 {
-    use LogsActivity, InteractsWithMedia;
+    use InteractsWithMedia, LogsActivity;
 
     protected $fillable = [
         'title',

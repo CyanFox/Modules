@@ -100,7 +100,7 @@ new class extends Component
     {
         return $this->view()
             ->layout('admin::layouts.app', ['breadcrumbs' => [['label' => __('admin::admin.admin'), 'url' => route('admin.dashboard')], ['label' => __('announcements::announcements.tab_title'), 'url' => route('admin.announcements')],
-            ['label' => __('announcements::announcements.create.tab_title'), 'last' => true]]])
+                ['label' => __('announcements::announcements.create.tab_title'), 'last' => true]]])
             ->title(__('announcements::announcements.create.tab_title'));
     }
 };
